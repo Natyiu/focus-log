@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus Mode</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app-shell">
+      <div class="app-frame">
+        <section class="main-column">
+          <section id="playfield" class="playfield-panel" aria-label="Focus playfield">
+            <div id="number-grid" role="grid" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <aside class="insight-column" aria-label="Game controls">
+          <section class="panel panel-target">
+            <p class="panel-label">TARGET</p>
+            <div id="target-number" class="target-number">--</div>
+          </section>
+
+          <section class="panel panel-actions">
+            <button id="start-button" class="pill-button primary" type="button">START GAME</button>
+          </section>
+
+          <section class="panel panel-metrics">
+            <div class="metric-grid">
+              <article class="metric">
+                <p class="metric-label">TIMER</p>
+                <p id="timer-value" class="metric-value">0.000s</p>
+              </article>
+              <article class="metric">
+                <p class="metric-label">MISSES (+10s)</p>
+                <p id="misses-value" class="metric-value">0</p>
+              </article>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <section id="results-screen" class="results-screen hidden" aria-label="Focus results">
+      <div class="results-shell">
+        <aside class="results-aside">
+          <p class="results-kicker">focus</p>
+          <div id="focus-score-large" class="results-giant">0</div>
+          <p class="results-subtitle">accuracy</p>
+          <div id="focus-accuracy-large" class="results-giant accent">0%</div>
+          <div class="results-mini-grid">
+            <div class="mini-stat">
+              <span class="mini-label">misses</span>
+              <strong id="result-misses" class="mini-value">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">cursor</span>
+              <strong id="result-cursor" class="mini-value">0px</strong>
+            </div>
+          </div>
+        </aside>
+
+        <section class="results-main">
+          <div class="results-head">
+            <div>
+              <p id="results-title" class="results-title">ROUND COMPLETE</p>
+              <p id="result-note" class="results-note">Click return to go back to the game.</p>
+            </div>
+            <button id="return-button" class="return-button" type="button">RETURN TO GAME</button>
+          </div>
+
+          <div class="results-legend" aria-label="Result legend">
+            <span><i class="legend-swatch focus"></i>focus</span>
+            <span><i class="legend-swatch pace"></i>pace</span>
+            <span><i class="legend-swatch navigation"></i>navigation</span>
+            <span><i class="legend-swatch accuracy"></i>accuracy</span>
+          </div>
+
+          <svg id="results-chart" class="results-chart" viewBox="0 0 1000 320" preserveAspectRatio="none" aria-label="Focus chart"></svg>
+
+          <div class="results-stats-row">
+            <div class="result-stat">
+              <span>raw</span>
+              <strong id="result-raw">0.000s</strong>
+            </div>
+            <div class="result-stat">
+              <span>rounds</span>
+              <strong id="result-rounds">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>consistency</span>
+              <strong id="result-consistency">0%</strong>
+            </div>
+            <div class="result-stat">
+              <span>time</span>
+              <strong id="result-time">0.000s</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
