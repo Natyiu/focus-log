@@ -155,6 +155,8 @@ body.error-flash {
 .number-cell::before {
   content: attr(data-value);
   display: block;
+  pointer-events: none;
+  user-select: none;
 }
 
 .number-cell::after {

@@ -3,6 +3,8 @@ const GRID_COLS = 30;
 const GRID_ROWS = 22;
 const TARGETS_PER_SESSION = 8;
 
+initializeAnalytics();
+
 const elements = {
   grid: document.getElementById("number-grid"),
   targetNumber: document.getElementById("target-number"),
@@ -48,6 +50,7 @@ function initialize() {
   wireEvents();
   renderIdleGrid();
   renderHud();
+  trackAnalyticsEvent("page_view");
 }
 
 function wireEvents() {
@@ -76,6 +79,9 @@ function startSession() {
   state.cursorTracking = true;
   elements.startButton.textContent = "RESTART";
   elements.resultsScreen.classList.add("hidden");
+  trackAnalyticsEvent("start_game", {
+    target_count: TARGETS_PER_SESSION,
+  });
   setNextRound();
   tickTimer();
   renderHud();
@@ -253,6 +259,12 @@ function handleCorrect(button) {
 
   pushRoundHistory();
   showResults();
+  trackAnalyticsEvent("round_complete", {
+    round: state.roundIndex + 1,
+    misses: state.misses,
+    cursor_distance: Math.round(state.cursorDistance),
+    focus_score: state.roundHistory[state.roundHistory.length - 1]?.focusScore || 0,
+  });
   state.switching = false;
 }
 
@@ -265,6 +277,10 @@ function handleMiss() {
   window.setTimeout(() => document.body.classList.remove("error-flash"), 260);
   renderHud();
   tickTimer();
+  trackAnalyticsEvent("miss", {
+    misses: state.misses,
+    penalty_ms: state.penaltyMs,
+  });
 }
 
 function pushRoundHistory() {
@@ -396,6 +412,7 @@ function returnToGame() {
 
   elements.resultsScreen.classList.add("hidden");
   renderHud();
+  trackAnalyticsEvent("return_to_game");
 }
 
 function renderHud() {
@@ -630,6 +647,36 @@ function projectChartX(index, count, width, pad) {
 
 function projectChartY(value, height, pad) {
   return height - pad - ((value / 100) * (height - pad * 2));
+}
+
+function initializeAnalytics() {
+  const measurementId = window.GA_MEASUREMENT_ID;
+  if (!measurementId) {
+    return;
+  }
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag =
+    window.gtag ||
+    function gtag() {
+      window.dataLayer.push(arguments);
+    };
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+  document.head.appendChild(script);
+
+  window.gtag("js", new Date());
+  window.gtag("config", measurementId);
+}
+
+function trackAnalyticsEvent(name, params = {}) {
+  if (typeof window.gtag !== "function") {
+    return;
+  }
+
+  window.gtag("event", name, params);
 }
 
 function debounce(fn, wait) {
