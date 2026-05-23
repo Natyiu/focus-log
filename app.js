@@ -54,6 +54,7 @@ function wireEvents() {
   elements.startButton.addEventListener("click", startSession);
   elements.grid.addEventListener("click", handleGridClick);
   window.addEventListener("pointermove", handlePointerMove);
+  window.addEventListener("keydown", handleKeydown, { capture: true });
   elements.returnButton.addEventListener("click", returnToGame);
   window.addEventListener("resize", debounce(handleResize, 120));
 }
@@ -150,9 +151,9 @@ function renderGrid(round) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "number-cell";
-    button.textContent = cell.value;
+    button.dataset.value = cell.value;
     button.dataset.interactive = cell.interactive ? "true" : "false";
-    button.setAttribute("aria-label", `Number ${cell.value}`);
+    button.setAttribute("aria-label", "Focus grid number");
     button.style.setProperty("--jx", cell.jx);
     button.style.setProperty("--jy", cell.jy);
     button.style.setProperty("--delay", cell.delay);
@@ -226,6 +227,17 @@ function handlePointerMove(event) {
   }
 
   state.lastPointer = { x: event.clientX, y: event.clientY };
+}
+
+function handleKeydown(event) {
+  const key = event.key.toLowerCase();
+  const metaFind = (event.ctrlKey || event.metaKey) && key === "f";
+  const quickFind = key === "f3" || (event.ctrlKey && key === "g") || (event.metaKey && key === "g");
+
+  if (metaFind || quickFind) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
 }
 
 function handleCorrect(button) {

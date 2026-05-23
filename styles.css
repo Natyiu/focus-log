@@ -152,6 +152,11 @@ body.error-flash {
     filter 120ms ease;
 }
 
+.number-cell::before {
+  content: attr(data-value);
+  display: block;
+}
+
 .number-cell::after {
   content: "";
   position: absolute;
