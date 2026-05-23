@@ -2,6 +2,8 @@ const PENALTY_MS = 10000;
 const GRID_COLS = 30;
 const GRID_ROWS = 22;
 const TARGETS_PER_SESSION = 8;
+const MOBILE_VIEWPORT_QUERY = "(max-width: 767px)";
+const mobileViewport = window.matchMedia(MOBILE_VIEWPORT_QUERY);
 
 initializeAnalytics();
 
@@ -48,8 +50,7 @@ initialize();
 
 function initialize() {
   wireEvents();
-  renderIdleGrid();
-  renderHud();
+  syncViewportMode();
   trackAnalyticsEvent("page_view");
 }
 
@@ -60,9 +61,18 @@ function wireEvents() {
   window.addEventListener("keydown", handleKeydown, { capture: true });
   elements.returnButton.addEventListener("click", returnToGame);
   window.addEventListener("resize", debounce(handleResize, 120));
+  if (typeof mobileViewport.addEventListener === "function") {
+    mobileViewport.addEventListener("change", syncViewportMode);
+  } else if (typeof mobileViewport.addListener === "function") {
+    mobileViewport.addListener(syncViewportMode);
+  }
 }
 
 function startSession() {
+  if (isSmallViewport()) {
+    return;
+  }
+
   cancelAnimationFrame(state.rafId);
   state.running = true;
   state.startedAt = performance.now();
@@ -492,9 +502,50 @@ function formatMs(ms) {
 }
 
 function handleResize() {
+  if (isSmallViewport()) {
+    return;
+  }
+
   if (!state.running) {
     renderIdleGrid();
   }
+}
+
+function syncViewportMode() {
+  if (isSmallViewport()) {
+    resetToIdleState();
+    return;
+  }
+
+  if (!state.running) {
+    renderIdleGrid();
+    renderHud();
+  }
+}
+
+function resetToIdleState() {
+  cancelAnimationFrame(state.rafId);
+  state.rafId = 0;
+  state.running = false;
+  state.startedAt = 0;
+  state.penaltyMs = 0;
+  state.misses = 0;
+  state.roundIndex = 0;
+  state.targetsFound = 0;
+  state.totalClicks = 0;
+  state.cursorDistance = 0;
+  state.lastPointer = null;
+  state.switching = false;
+  state.cursorTracking = false;
+  state.roundHistory = [];
+  state.target = "--";
+  elements.resultsScreen.classList.add("hidden");
+  renderIdleGrid();
+  renderHud();
+}
+
+function isSmallViewport() {
+  return mobileViewport.matches;
 }
 
 function calculateFocusConsistency(roundHistory) {

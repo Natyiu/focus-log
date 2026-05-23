@@ -77,6 +77,51 @@ body.error-flash {
   padding: 12px;
 }
 
+.mobile-blocker {
+  display: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+}
+
+.mobile-blocker-shell {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  width: min(460px, 100%);
+  min-height: calc(100vh - 48px);
+  min-height: calc(100dvh - 48px);
+  margin: 0 auto;
+  padding: 28px 24px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.mobile-blocker-kicker {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.mobile-blocker-title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.08em;
+}
+
+.mobile-blocker-copy {
+  margin: 0;
+  max-width: 22rem;
+  color: var(--text-soft);
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
 .app-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
@@ -672,5 +717,24 @@ body.error-flash {
 
   .results-stats-row {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    overflow: auto;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  #app-shell,
+  #results-screen {
+    display: none !important;
+  }
+
+  .mobile-blocker {
+    display: block;
   }
 }
